@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>WhatsApp — Chats</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #111b21; color: #e9edef;
+    display: flex; align-items: center; justify-content: center; min-height: 100vh;
+  }
+  .app {
+    width: 480px; max-width: 100vw; background: #111b21;
+    border-radius: 12px; overflow: hidden;
+    box-shadow: 0 8px 40px rgba(0,0,0,.6);
+    display: flex; flex-direction: column; height: 90vh;
+  }
+  .header {
+    background: #202c33; padding: 16px 20px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .header h2 { font-size: 20px; }
+  .user { font-size: 13px; color: #8696a0; }
+  .logout { color: #00a884; text-decoration: none; font-size: 13px; }
+  .search { background: #202c33; padding: 8px 16px; }
+  .search input {
+    width: 100%; padding: 10px 14px; background: #2a3942;
+    border: none; border-radius: 8px; color: #e9edef; outline: none; font-size: 14px;
+  }
+  .users { flex: 1; overflow-y: auto; }
+  .user-row {
+    display: flex; align-items: center; padding: 12px 20px;
+    text-decoration: none; color: inherit;
+    border-bottom: 1px solid #222d34;
+  }
+  .user-row:hover { background: #202c33; }
+  .avatar {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: #00a884; color: #111b21;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 20px; margin-right: 14px;
+    flex-shrink: 0; position: relative;
+  }
+  .status-dot {
+    position: absolute; bottom: 2px; right: 2px;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: #8696a0; border: 2px solid #111b21;
+  }
+  .status-dot.online { background: #00a884; }
+  .user-name { font-size: 16px; font-weight: 500; }
+  .user-sub { font-size: 13px; color: #8696a0; margin-top: 3px; }
+  .badge {
+    background: #00a884; color: #111b21;
+    font-size: 12px; font-weight: 700;
+    min-width: 22px; height: 22px; border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 6px; margin-left: auto;
+  }
+  .badge.hidden { display: none; }
+  .empty {
+    padding: 40px 20px; text-align: center; color: #8696a0;
+  }
+  .flash {
+    margin: 10px 16px; padding: 10px 14px; border-radius: 8px;
+    font-size: 14px; text-align: center;
+  }
+  .flash.success { background: rgba(0,168,132,.15); color: #06cf9c; border: 1px solid #00a884; }
+  .flash.error   { background: rgba(241,92,109,.15); color: #f15c6d; border: 1px solid #f15c6d; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div>
+      <h2>Chats</h2>
+      <div class="user">👤 {{ user.username }}</div>
+    </div>
+    <a class="logout" href="/logout/">Logout</a>
+  </div>
+
+  {% if messages %}
+    {% for m in messages %}
+      <div class="flash {{ m.tags }}">{{ m }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <div class="search">
+    <input placeholder="🔍 Search users" id="search" onkeyup="filterUsers()">
+  </div>
+
+  <div class="users" id="users">
+    {% for u in users %}
+    <a class="user-row" href="/chat/{{ u.username }}/" data-name="{{ u.username|lower }}">
+      <div class="avatar">
+        {{ u.initial }}
+        <span class="status-dot {% if u.online %}online{% endif %}"></span>
+      </div>
+      <div>
+        <div class="user-name">{{ u.username }}</div>
+        <div class="user-sub">
+          {% if u.online %}online{% else %}tap to chat{% endif %}
+        </div>
+      </div>
+      <span class="badge {% if u.unread == 0 %}hidden{% endif %}">
+        {{ u.unread }}
+      </span>
+    </a>
+    {% empty %}
+    <div class="empty">
+      No other users yet. Invite friends to register!
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+setTimeout(() => {
+  document.querySelectorAll('.flash').forEach(el => el.style.display = 'none');
+}, 3000);
+
+// 🔥 Auto-refresh presence + unread every 5 seconds
+setInterval(() => {
+  fetch(window.location.href)
+    .then(r => r.text())
+    .then(html => {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(html, 'text/html');
+      const newUsers = doc.getElementById('users');
+      if (newUsers) {
+        document.getElementById('users').innerHTML = newUsers.innerHTML;
+      }
+    });
+}, 5000);
+
+function filterUsers() {
+  const q = document.getElementById('search').value.toLowerCase();
+  document.querySelectorAll('.user-row').forEach(r => {
+    r.style.display = r.dataset.name.includes(q) ? 'flex' : 'none';
+  });
+}
+</script>
+</body>
+</html>

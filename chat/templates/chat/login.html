@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>WhatsApp Login</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #111b21; color: #e9edef;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh;
+  }
+  .box {
+    background: #202c33; padding: 40px; border-radius: 12px;
+    width: 380px; box-shadow: 0 8px 32px rgba(0,0,0,.5);
+  }
+  h1 { color: #00a884; text-align: center; margin: 0 0 24px; font-size: 26px; }
+  input {
+    width: 100%; padding: 12px 14px; margin-bottom: 14px;
+    background: #2a3942; border: none; border-radius: 8px;
+    color: #e9edef; font-size: 15px; outline: none;
+  }
+  input::placeholder { color: #8696a0; }
+  button {
+    width: 100%; padding: 12px; background: #00a884; color: #111b21;
+    border: none; border-radius: 8px; font-weight: 600;
+    font-size: 15px; cursor: pointer;
+  }
+  button:hover { background: #06cf9c; }
+  .link { text-align: center; margin-top: 16px; font-size: 14px; color: #8696a0; }
+  .link a { color: #00a884; text-decoration: none; }
+
+  /* Messages */
+  .msg {
+    padding: 10px 14px; border-radius: 8px; margin-bottom: 14px;
+    font-size: 14px; text-align: center;
+  }
+  .msg.success { background: rgba(0,168,132,.15); color: #06cf9c; border: 1px solid #00a884; }
+  .msg.error   { background: rgba(241,92,109,.15); color: #f15c6d; border: 1px solid #f15c6d; }
+</style>
+</head>
+<body>
+  <div class="box">
+    <h1>💬 WhatsApp Chat</h1>
+
+    {% if messages %}
+      {% for m in messages %}
+        <div class="msg {{ m.tags }}">{{ m }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <input name="username" placeholder="Username" required autofocus>
+      <input name="password" type="password" placeholder="Password" required>
+      <button type="submit">Login</button>
+    </form>
+    <div class="link">No account? <a href="/register/">Register</a></div>
+  </div>
+</body>
+</html>
